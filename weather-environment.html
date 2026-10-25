@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>날씨와 환경</title>
+<!--
+  [교사 수정 안내]
+  1) 영상 ID 수정 위치 4곳: 아래 CSS 아래쪽 <body> 안의
+     "VIDEO IDS (교사 수정 위치)" 주석을 검색해 각 섹션 iframe의 src 경로 끝부분과
+     "새 창에서 열기" 링크의 watch?v= 뒤 11자리 값을 함께 바꾸세요.
+  2) 본문 요약 수정 위치 4곳: "CONTENT SUMMARY (교사 수정 위치)" 주석을 검색해
+     각 섹션의 <p class="summary"> 문단을 최신 사실로 교체하세요.
+  3) 연도·수치는 기상청/WMO/NASA 등 신뢰 가능한 출처로 재확인 후 사용하세요.
+-->
+<style>
+  :root{
+    --kr:#1d5fb0; --kr-bg:#eaf2ff;
+    --cn:#c23b2d; --cn-bg:#fdeeec;
+    --jp:#b0266a; --jp-bg:#fdeefa;
+    --wd:#1f8a5a; --wd-bg:#e9f9f0;
+    --ink:#1a1a1a; --sub:#4a4a4a; --line:#dcdcdc;
+    --focus:#0b57d0;
+    --page-bg:#fafafa; --card-bg:#ffffff; --nav-bg:#ffffff;
+    --chip-bg:#f3f6fb; --th-bg:#f0f3f8; --notice-bg:#fff8e1; --notice-border:#e6b800;
+    --danger:#b3261e; --ok:#1f8a5a; --btn-disabled:#b7c5db;
+    --header-grad-1:#1d5fb0; --header-grad-2:#1f8a5a; --header-text:#ffffff;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --kr-bg:#122338; --cn-bg:#331714; --jp-bg:#331022; --wd-bg:#0f2c1f;
+      --ink:#e9edf1; --sub:#a9b3bc; --line:#3a4249;
+      --focus:#5b9dff;
+      --page-bg:#14181c; --card-bg:#1b2126; --nav-bg:#1b2126;
+      --chip-bg:#232b32; --th-bg:#232b32; --notice-bg:#2a2410; --notice-border:#a98a00;
+      --danger:#ff6b60; --ok:#49c98a; --btn-disabled:#39414a;
+      --header-text:#ffffff;
+    }
+  }
+  :root[data-theme="dark"]{
+    --kr-bg:#122338; --cn-bg:#331714; --jp-bg:#331022; --wd-bg:#0f2c1f;
+    --ink:#e9edf1; --sub:#a9b3bc; --line:#3a4249;
+    --focus:#5b9dff;
+    --page-bg:#14181c; --card-bg:#1b2126; --nav-bg:#1b2126;
+    --chip-bg:#232b32; --th-bg:#232b32; --notice-bg:#2a2410; --notice-border:#a98a00;
+    --danger:#ff6b60; --ok:#49c98a; --btn-disabled:#39414a;
+    --header-text:#ffffff;
+  }
+  :root[data-theme="light"]{
+    --kr-bg:#eaf2ff; --cn-bg:#fdeeec; --jp-bg:#fdeefa; --wd-bg:#e9f9f0;
+    --ink:#1a1a1a; --sub:#4a4a4a; --line:#dcdcdc;
+    --focus:#0b57d0;
+    --page-bg:#fafafa; --card-bg:#ffffff; --nav-bg:#ffffff;
+    --chip-bg:#f3f6fb; --th-bg:#f0f3f8; --notice-bg:#fff8e1; --notice-border:#e6b800;
+    --danger:#b3261e; --ok:#1f8a5a; --btn-disabled:#b7c5db;
+    --header-text:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:18px; line-height:1.7; color:var(--ink); background:var(--page-bg);
+  }
+  h1,h2,h3{line-height:1.35;}
+  .container{max-width:900px; margin:0 auto; padding:0 20px;}
+  header.hero{
+    background:linear-gradient(135deg,var(--header-grad-1),var(--header-grad-2));
+    color:var(--header-text); padding:40px 20px 32px;
+  }
+  header.hero h1{font-size:2.1rem; margin:0 0 8px;}
+  header.hero p.subtitle{font-size:1.2rem; margin:0 0 18px; opacity:.95;}
+  .goals{
+    background:rgba(255,255,255,.15); border-radius:12px; padding:16px 20px;
+    font-size:1.05rem;
+  }
+  .goals p{margin:4px 0;}
+  nav.topnav{
+    position:sticky; top:0; z-index:50; background:var(--nav-bg);
+    border-bottom:2px solid var(--line);
+  }
+  nav.topnav ul{
+    list-style:none; display:flex; flex-wrap:wrap; gap:4px;
+    margin:0; padding:10px 12px; max-width:900px; margin:0 auto;
+  }
+  nav.topnav a{
+    display:inline-block; padding:10px 14px; border-radius:999px;
+    text-decoration:none; color:var(--ink); font-weight:700; font-size:.98rem;
+    border:2px solid transparent;
+  }
+  nav.topnav a:hover, nav.topnav a:focus-visible{border-color:var(--focus); outline:none;}
+  section.country{padding:44px 20px;}
+  section.country h2{font-size:1.6rem; margin:0 0 14px; display:flex; align-items:center; gap:10px;}
+  #korea{background:var(--kr-bg);}
+  #korea h2{color:var(--kr);}
+  #china{background:var(--cn-bg);}
+  #china h2{color:var(--cn);}
+  #japan{background:var(--jp-bg);}
+  #japan h2{color:var(--jp);}
+  #world{background:var(--wd-bg);}
+  #world h2{color:var(--wd);}
+  p.summary{font-size:1.08rem; color:var(--ink); background:var(--card-bg); border-radius:12px; padding:18px 20px; margin:0 0 16px;}
+  p.summary b{color:inherit;}
+  .cause{font-size:1.02rem; margin:0 0 18px; padding:12px 16px; border-left:5px solid currentColor; background:var(--card-bg); border-radius:0 8px 8px 0;}
+  #korea .cause{color:var(--kr);}
+  #china .cause{color:var(--cn);}
+  #japan .cause{color:var(--jp);}
+  #world .cause{color:var(--wd);}
+  .tags{display:flex; flex-wrap:wrap; gap:8px; margin:0 0 20px;}
+  .tag{
+    background:var(--card-bg); border:2px solid currentColor; border-radius:999px;
+    padding:6px 14px; font-size:.95rem; font-weight:700;
+  }
+  #korea .tag{color:var(--kr);}
+  #china .tag{color:var(--cn);}
+  #japan .tag{color:var(--jp);}
+  #world .tag{color:var(--wd);}
+  .video-wrap{
+    position:relative; width:100%; aspect-ratio:16/9; background:#000;
+    border-radius:12px; overflow:hidden; margin:0 0 10px;
+  }
+  .video-wrap iframe{width:100%; height:100%; border:0; display:block;}
+  .video-fallback{display:inline-block; margin:0 0 20px; font-weight:700;}
+  .video-fallback a{color:inherit;}
+  .think{
+    background:var(--card-bg); border-radius:12px; padding:16px 20px; font-size:1.02rem;
+    font-weight:700;
+  }
+  .think span.icon{margin-right:6px;}
+  section#wrap-up{padding:44px 20px; background:var(--card-bg);}
+  section#wrap-up .container > h2{font-size:1.6rem;}
+  .check-list{list-style:none; padding:0; margin:0 0 10px; display:grid; gap:10px;}
+  .check-list li{
+    display:flex; align-items:center; gap:10px; background:var(--chip-bg);
+    border-radius:10px; padding:12px 16px; font-size:1.05rem;
+  }
+  .check-list input[type="checkbox"]{width:22px; height:22px;}
+  #progress-text{font-weight:700; font-size:1.05rem; color:var(--focus); margin:0 0 30px;}
+  fieldset{border:2px solid var(--line); border-radius:12px; padding:20px; margin:0 0 20px;}
+  legend{font-weight:800; font-size:1.15rem; padding:0 8px;}
+  .field{margin:0 0 16px;}
+  .field label{display:block; font-weight:700; margin:0 0 6px;}
+  .field input, .field select, .field textarea{
+    width:100%; font-size:1rem; padding:10px 12px; border:2px solid var(--line);
+    border-radius:8px; font-family:inherit; background:var(--card-bg); color:var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:3px solid var(--focus); border-color:var(--focus);
+  }
+  .field .hint{font-size:.85rem; color:var(--sub); margin-top:4px;}
+  .field .error{font-size:.9rem; color:var(--danger); margin-top:4px; font-weight:700; display:none;}
+  .btn{
+    font-size:1.05rem; font-weight:800; padding:12px 22px; border-radius:10px;
+    border:none; cursor:pointer;
+  }
+  .btn-primary{background:var(--focus); color:#fff;}
+  .btn-primary:disabled{background:var(--btn-disabled); cursor:not-allowed;}
+  .btn-secondary{background:var(--card-bg); border:2px solid var(--focus); color:var(--focus);}
+  .btn-danger{background:var(--card-bg); border:2px solid var(--danger); color:var(--danger);}
+  .btn-row{display:flex; flex-wrap:wrap; gap:10px; margin:14px 0;}
+  .notice{
+    background:var(--notice-bg); border:2px solid var(--notice-border); border-radius:10px;
+    padding:12px 16px; font-size:.98rem; margin:18px 0; color:var(--ink);
+  }
+  table.guestbook-table{width:100%; border-collapse:collapse; margin:16px 0; font-size:.95rem;}
+  table.guestbook-table th, table.guestbook-table td{
+    border:1px solid var(--line); padding:8px 10px; text-align:left;
+  }
+  table.guestbook-table th{background:var(--th-bg);}
+  table.guestbook-table td{font-variant-numeric:tabular-nums;}
+  .table-wrap{overflow-x:auto;}
+  footer{padding:24px 20px; text-align:center; color:var(--sub); font-size:.9rem;}
+  #submit-status{margin-top:10px; font-weight:700;}
+  #submit-status.ok{color:var(--ok);}
+  #submit-status.ng{color:var(--danger);}
+
+  @media (max-width:420px){
+    body{font-size:17px;}
+    header.hero h1{font-size:1.6rem;}
+    nav.topnav a{padding:8px 10px; font-size:.9rem;}
+  }
+  @media print{
+    nav.topnav, #guestbook-section{display:none !important;}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <h1>날씨와 환경</h1>
+    <p class="subtitle">한국·중국·일본·세계의 이상 기후</p>
+    <div class="goals">
+      <p>① 우리나라를 포함한 세계 여러 지역에서 나타나는 이상 기후 현상을 설명할 수 있다.</p>
+      <p>② 이상 기후 현상과 지구온난화의 관계를 한 문장으로 말할 수 있다.</p>
+      <p>③ 영상을 보고 궁금한 점을 질문으로 만들 수 있다.</p>
+    </div>
+  </div>
+</header>
+
+<nav class="topnav" aria-label="섹션 바로가기">
+  <ul>
+    <li><a href="#korea">🇰🇷 한국</a></li>
+    <li><a href="#china">🇨🇳 중국</a></li>
+    <li><a href="#japan">🇯🇵 일본</a></li>
+    <li><a href="#world">🌍 전 세계</a></li>
+    <li><a href="#wrap-up">✅ 확인·방명록</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- ===== 섹션 ① 한국 ===== -->
+  <section id="korea" class="country" aria-labelledby="korea-h2">
+    <div class="container">
+      <h2 id="korea-h2"><span aria-hidden="true">🇰🇷</span> 한국</h2>
+
+      <!-- CONTENT SUMMARY (교사 수정 위치 1/4: 한국) -->
+      <p class="summary">
+        최근 우리나라 여름은 <b>폭염일수</b>와 <b>열대야</b>가 눈에 띄게 늘고 있습니다.
+        2022년 8월에는 서울을 포함한 수도권에 시간당 100mm가 넘는 <b>집중호우</b>가 쏟아져
+        도로와 지하 공간이 물에 잠기는 피해가 발생했습니다. 장마가 예전보다 길어지거나
+        변덕스러워지고, 가을철에도 세력이 강한 <b>태풍</b>이 한반도에 영향을 주는 경우가 많아졌습니다.
+        이런 변화 속에서 봄과 가을은 점점 짧아지고 여름과 겨울의 기간은 길어지는 경향이 나타나고 있습니다.
+      </p>
+      <p class="cause"><b>원인 한 줄 정리</b> — 지구 평균기온이 오르면서 대기 중 수증기량이 늘어나 폭염과 집중호우가 함께 심해지고 있습니다.</p>
+      <div class="tags">
+        <span class="tag">#폭염·열대야</span>
+        <span class="tag">#집중호우</span>
+        <span class="tag">#이상기후</span>
+      </div>
+
+      <!-- VIDEO IDS (교사 수정 위치 1/4: 한국) -->
+      <div class="video-wrap">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/v-YWPfT1wFU"
+          title="폭염·호우 부른 '열대 수증기 통로'...초복 더위 뒤 또 호우 / YTN"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; encrypted-media; picture-in-picture"></iframe>
+      </div>
+      <p class="video-fallback">영상이 안 보이면
+        <a href="https://www.youtube.com/watch?v=v-YWPfT1wFU" target="_blank" rel="noopener">새 창에서 열기</a>
+        (YTN, 약 1분 44초)
+      </p>
+
+      <p class="think"><span class="icon" aria-hidden="true">💭</span>영상을 보고 생각해 보세요: 올여름 우리 지역 날씨에서 평소와 달랐던 점은 무엇이었나요?</p>
+    </div>
+  </section>
+
+  <!-- ===== 섹션 ② 중국 ===== -->
+  <section id="china" class="country" aria-labelledby="china-h2">
+    <div class="container">
+      <h2 id="china-h2"><span aria-hidden="true">🇨🇳</span> 중국</h2>
+
+      <!-- CONTENT SUMMARY (교사 수정 위치 2/4: 중국) -->
+      <p class="summary">
+        2021년 7월 중국 허난성 <b>정저우</b>에는 짧은 시간에 평년 1년치에 맞먹는 폭우가 쏟아져
+        지하철과 지하 공간이 물에 잠기는 큰 피해가 발생했습니다. 같은 해 여름에는 <b>양쯔강</b> 유역을
+        중심으로 극심한 폭염과 가뭄이 겹쳐 강물 수위가 크게 낮아지기도 했습니다. 최근에는 중국
+        북부 지역에서도 짧은 시간에 많은 비가 집중되는 <b>집중호우</b>와 그로 인한 <b>홍수</b> 피해가
+        반복해서 보고되고 있습니다. 넓은 국토 안에서 가뭄과 홍수가 동시에 나타나는 점이 특징입니다.
+      </p>
+      <p class="cause"><b>원인 한 줄 정리</b> — 대기와 해수의 온도가 오르면서 비구름이 한곳에 집중되기 쉬워져, 가뭄 지역과 폭우 지역의 차이가 더 커지고 있습니다.</p>
+      <div class="tags">
+        <span class="tag">#정저우 폭우</span>
+        <span class="tag">#양쯔강 가뭄</span>
+        <span class="tag">#홍수</span>
+      </div>
+
+      <!-- VIDEO IDS (교사 수정 위치 2/4: 중국) -->
+      <div class="video-wrap">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/x3eHOhJyYa8"
+          title="중국 정저우, 하루에 1년치 '물 폭탄'...최소 25명 사망 / YTN"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; encrypted-media; picture-in-picture"></iframe>
+      </div>
+      <p class="video-fallback">영상이 안 보이면
+        <a href="https://www.youtube.com/watch?v=x3eHOhJyYa8" target="_blank" rel="noopener">새 창에서 열기</a>
+        (YTN, 약 2분 30초)
+      </p>
+
+      <p class="think"><span class="icon" aria-hidden="true">💭</span>영상을 보고 생각해 보세요: 도시의 지하 공간(지하철, 지하 주차장)이 폭우에 특히 위험한 이유는 무엇일까요?</p>
+    </div>
+  </section>
+
+  <!-- ===== 섹션 ③ 일본 ===== -->
+  <section id="japan" class="country" aria-labelledby="japan-h2">
+    <div class="container">
+      <h2 id="japan-h2"><span aria-hidden="true">🇯🇵</span> 일본</h2>
+
+      <!-- CONTENT SUMMARY (교사 수정 위치 3/4: 일본) -->
+      <p class="summary">
+        2018년 서일본 지역에는 기록적인 폭우가 내려 많은 인명·재산 피해가 발생했습니다. 최근
+        몇 년 동안 일본은 매년 여름 40도에 가까운 <b>기록적인 폭염</b>을 겪고 있으며, 짧은 기간
+        동안 수천 명 이상이 <b>열사병</b>으로 병원에 실려 가는 일이 되풀이되고 있습니다. 또한 세력이
+        강한 <b>태풍</b>이 일본 열도를 자주 지나가며 강풍과 폭우 피해를 남기고 있습니다. 일본
+        주변 바다의 <b>해수 온도</b>가 오르면서 태풍의 힘이 약해지지 않은 채 상륙하는 경우도 늘고 있습니다.
+      </p>
+      <p class="cause"><b>원인 한 줄 정리</b> — 바다 수온이 오르면서 태풍에 에너지를 더 많이 공급하고, 뜨거운 공기가 오래 머물러 폭염이 심해지고 있습니다.</p>
+      <div class="tags">
+        <span class="tag">#기록적 폭염</span>
+        <span class="tag">#열사병</span>
+        <span class="tag">#해수온 상승</span>
+      </div>
+
+      <!-- VIDEO IDS (교사 수정 위치 3/4: 일본) -->
+      <div class="video-wrap">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/SgMjimk8bDw"
+          title="'인간 냉장고' 등장한 일본, 극한 폭염…연이틀 40도 웃돌아 [9시 뉴스] / KBS"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; encrypted-media; picture-in-picture"></iframe>
+      </div>
+      <p class="video-fallback">영상이 안 보이면
+        <a href="https://www.youtube.com/watch?v=SgMjimk8bDw" target="_blank" rel="noopener">새 창에서 열기</a>
+        (KBS News, 약 2분 3초)
+      </p>
+
+      <p class="think"><span class="icon" aria-hidden="true">💭</span>영상을 보고 생각해 보세요: 폭염 속에서 우리 몸을 보호하려면 어떤 습관이 필요할까요?</p>
+    </div>
+  </section>
+
+  <!-- ===== 섹션 ④ 전 세계 ===== -->
+  <section id="world" class="country" aria-labelledby="world-h2">
+    <div class="container">
+      <h2 id="world-h2"><span aria-hidden="true">🌍</span> 전 세계</h2>
+
+      <!-- CONTENT SUMMARY (교사 수정 위치 4/4: 전 세계) -->
+      <p class="summary">
+        세계기상기구(WMO)와 NASA 등은 <b>지구 평균기온</b>이 산업화 이전보다 꾸준히 올라가고 있다고
+        발표하고 있습니다. 태평양 바닷물 온도가 변하는 <b>엘니뇨·라니냐</b> 현상은 전 세계 곳곳의
+        날씨 패턴을 평소와 다르게 바꾸어 놓습니다. 유럽에서는 기록적인 폭염이 자주 발생하고,
+        캐나다와 호주에서는 넓은 숲이 불타는 대형 <b>산불</b>이 반복되고 있습니다. 2022년에는
+        <b>파키스탄</b>에서 대홍수로 국토 상당 부분이 물에 잠기는 큰 피해가 있었고, 빙하가 녹으면서
+        <b>해수면 상승</b>으로 저지대 섬나라들이 위협받고 있습니다.
+      </p>
+      <p class="cause"><b>원인 한 줄 정리</b> — 온실가스 증가로 인한 지구온난화가 폭염·가뭄·폭우·산불 등 전 세계 이상 기후의 공통 원인으로 지목되고 있습니다.</p>
+      <div class="tags">
+        <span class="tag">#지구온난화</span>
+        <span class="tag">#엘니뇨</span>
+        <span class="tag">#해수면 상승</span>
+      </div>
+
+      <!-- VIDEO IDS (교사 수정 위치 4/4: 전 세계) -->
+      <div class="video-wrap">
+        <iframe
+          src="https://www.youtube-nocookie.com/embed/quifziTPfbI"
+          title="올여름 '슈퍼 엘니뇨' 온다…폭염·폭우 영향은? [뉴스브릿지] / EBS뉴스"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+          allow="accelerometer; encrypted-media; picture-in-picture"></iframe>
+      </div>
+      <p class="video-fallback">영상이 안 보이면
+        <a href="https://www.youtube.com/watch?v=quifziTPfbI" target="_blank" rel="noopener">새 창에서 열기</a>
+        (EBS뉴스, 약 11분 21초)
+      </p>
+
+      <p class="think"><span class="icon" aria-hidden="true">💭</span>영상을 보고 생각해 보세요: 한 나라의 기후 문제가 다른 나라에도 영향을 주는 이유는 무엇일까요?</p>
+    </div>
+  </section>
+
+  <!-- ===== 마무리 확인 + 방명록 ===== -->
+  <section id="wrap-up" aria-labelledby="wrap-up-h2">
+    <div class="container">
+      <h2 id="wrap-up-h2">✅ 학습 확인</h2>
+      <ul class="check-list" id="check-list">
+        <li>
+          <input type="checkbox" id="chk-korea" class="progress-chk">
+          <label for="chk-korea">한국 내용을 읽었어요</label>
+        </li>
+        <li>
+          <input type="checkbox" id="chk-china" class="progress-chk">
+          <label for="chk-china">중국 내용을 읽었어요</label>
+        </li>
+        <li>
+          <input type="checkbox" id="chk-japan" class="progress-chk">
+          <label for="chk-japan">일본 내용을 읽었어요</label>
+        </li>
+        <li>
+          <input type="checkbox" id="chk-world" class="progress-chk">
+          <label for="chk-world">전 세계 내용을 읽었어요</label>
+        </li>
+        <li>
+          <input type="checkbox" id="chk-videos" class="progress-chk">
+          <label for="chk-videos">유튜브 영상 4개를 모두 시청했어요</label>
+        </li>
+      </ul>
+      <p id="progress-text">0 / 5 완료</p>
+
+      <div id="guestbook-section">
+        <form id="guestbook-form" novalidate>
+          <fieldset>
+            <legend>📝 방명록 남기기</legend>
+
+            <div class="field">
+              <label for="gb-grade">학년 (필수)</label>
+              <select id="gb-grade" name="grade" required>
+                <option value="">선택하세요</option>
+                <option value="1">1학년</option>
+                <option value="2">2학년</option>
+                <option value="3">3학년</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="gb-class">반 (필수)</label>
+              <input type="number" id="gb-class" name="classNum" min="1" step="1" required>
+            </div>
+
+            <div class="field">
+              <label for="gb-number">번호 (필수)</label>
+              <input type="number" id="gb-number" name="number" min="1" step="1" required>
+            </div>
+
+            <div class="field">
+              <label for="gb-name">이름 (필수, 20자 이내)</label>
+              <input type="text" id="gb-name" name="name" maxlength="20" required>
+            </div>
+
+            <div class="field">
+              <label for="gb-note">오늘 배운 점 한 줄 (선택, 100자 이내)</label>
+              <textarea id="gb-note" name="note" rows="2" maxlength="100"></textarea>
+            </div>
+
+            <p class="error" id="form-error" role="alert"></p>
+
+            <button type="submit" class="btn btn-primary" id="submit-btn" disabled>제출</button>
+            <p id="submit-status"></p>
+          </fieldset>
+        </form>
+
+        <div class="notice">
+          이 방명록은 이 기기의 브라우저에만 저장됩니다. 제출 후 CSV를 선생님께 보내 주세요.
+        </div>
+
+        <h3>방명록 목록</h3>
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" id="csv-btn">CSV로 내려받기</button>
+          <button type="button" class="btn btn-danger" id="clear-btn">기록 전체 삭제</button>
+        </div>
+        <div class="table-wrap">
+          <table class="guestbook-table" id="guestbook-table">
+            <thead>
+              <tr>
+                <th scope="col">학년</th>
+                <th scope="col">반</th>
+                <th scope="col">번호</th>
+                <th scope="col">이름</th>
+                <th scope="col">오늘 배운 점</th>
+                <th scope="col">제출 시각</th>
+              </tr>
+            </thead>
+            <tbody id="guestbook-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="container">중학교 기후 수업 자료 · 날씨와 환경</div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "weatherGuestbookRecords";
+
+  // ---------- 진행률 체크 ----------
+  var progressChks = Array.prototype.slice.call(document.querySelectorAll(".progress-chk"));
+  var progressText = document.getElementById("progress-text");
+  var submitBtn = document.getElementById("submit-btn");
+
+  function updateProgress() {
+    var checked = progressChks.filter(function (c) { return c.checked; }).length;
+    progressText.textContent = checked + " / " + progressChks.length + " 완료";
+    var allChecked = checked === progressChks.length;
+    submitBtn.disabled = !allChecked;
+  }
+  progressChks.forEach(function (c) {
+    c.addEventListener("change", updateProgress);
+  });
+  updateProgress();
+
+  // ---------- localStorage 유틸 ----------
+  function loadRecords() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function saveRecords(records) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    } catch (e) {
+      // 저장 실패(비공개 모드 등) 시 조용히 무시
+    }
+  }
+
+  var tbody = document.getElementById("guestbook-tbody");
+
+  function renderRecords() {
+    var records = loadRecords();
+    tbody.innerHTML = "";
+    records.forEach(function (r) {
+      var tr = document.createElement("tr");
+      [r.grade + "학년", r.classNum + "반", r.number + "번", r.name, r.note || "-", r.time]
+        .forEach(function (val) {
+          var td = document.createElement("td");
+          td.textContent = val; // HTML 이스케이프를 위해 textContent 사용
+          tr.appendChild(td);
+        });
+      tbody.appendChild(tr);
+    });
+  }
+  renderRecords();
+
+  // ---------- 방명록 제출 ----------
+  var form = document.getElementById("guestbook-form");
+  var errorEl = document.getElementById("form-error");
+  var statusEl = document.getElementById("submit-status");
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    errorEl.style.display = "none";
+    errorEl.textContent = "";
+    statusEl.textContent = "";
+    statusEl.className = "";
+
+    if (submitBtn.disabled) {
+      errorEl.textContent = "학습 확인 체크박스 5개를 먼저 모두 선택해 주세요.";
+      errorEl.style.display = "block";
+      return;
+    }
+
+    var grade = document.getElementById("gb-grade").value;
+    var classNum = document.getElementById("gb-class").value;
+    var number = document.getElementById("gb-number").value;
+    var name = document.getElementById("gb-name").value.trim();
+    var note = document.getElementById("gb-note").value.trim();
+
+    if (!grade || !classNum || !number || !name) {
+      errorEl.textContent = "학년, 반, 번호, 이름은 반드시 입력해야 합니다.";
+      errorEl.style.display = "block";
+      return;
+    }
+    if (Number(classNum) < 1 || Number(number) < 1) {
+      errorEl.textContent = "반과 번호는 1 이상의 숫자여야 합니다.";
+      errorEl.style.display = "block";
+      return;
+    }
+    if (name.length > 20) {
+      errorEl.textContent = "이름은 20자 이내로 입력해 주세요.";
+      errorEl.style.display = "block";
+      return;
+    }
+    if (note.length > 100) {
+      errorEl.textContent = "오늘 배운 점은 100자 이내로 입력해 주세요.";
+      errorEl.style.display = "block";
+      return;
+    }
+
+    var now = new Date();
+    var timeStr = now.toLocaleString("ko-KR", { timeZone: "Asia/Seoul" });
+
+    var record = {
+      grade: grade,
+      classNum: classNum,
+      number: number,
+      name: name,
+      note: note,
+      time: timeStr
+    };
+
+    var records = loadRecords();
+    records.push(record);
+    saveRecords(records);
+    renderRecords();
+
+    form.reset();
+    updateProgress(); // 체크박스는 reset() 영향을 받지 않지만 상태 재확인
+    statusEl.textContent = "제출이 완료되었습니다. 아래 목록에서 확인하세요.";
+    statusEl.className = "ok";
+  });
+
+  // ---------- CSV 다운로드 ----------
+  document.getElementById("csv-btn").addEventListener("click", function () {
+    var records = loadRecords();
+    if (records.length === 0) {
+      alert("아직 저장된 방명록이 없습니다.");
+      return;
+    }
+    var header = ["학년", "반", "번호", "이름", "오늘 배운 점", "제출 시각"];
+    var rows = [header].concat(records.map(function (r) {
+      return [r.grade, r.classNum, r.number, r.name, r.note || "", r.time];
+    }));
+    var csv = rows.map(function (row) {
+      return row.map(function (cell) {
+        var s = String(cell).replace(/"/g, '""');
+        return '"' + s + '"';
+      }).join(",");
+    }).join("\r\n");
+
+    var blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "날씨와환경_방명록.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  // ---------- 전체 삭제 ----------
+  document.getElementById("clear-btn").addEventListener("click", function () {
+    if (!confirm("방명록 기록을 모두 삭제할까요? 이 작업은 되돌릴 수 없습니다.")) {
+      return;
+    }
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+    renderRecords();
+  });
+})();
+</script>
+
+</body>
+</html>

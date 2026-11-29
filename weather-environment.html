@@ -12,6 +12,7 @@
   2) 본문 요약 수정 위치 4곳: "CONTENT SUMMARY (교사 수정 위치)" 주석을 검색해
      각 섹션의 <p class="summary"> 문단을 최신 사실로 교체하세요.
   3) 연도·수치는 기상청/WMO/NASA 등 신뢰 가능한 출처로 재확인 후 사용하세요.
+  4) 우측 "AI 활용 과제" 사이드바의 링크 3개는 "AI SIDEBAR LINKS (교사 수정 위치)" 주석에서 바꿀 수 있습니다.
 -->
 <style>
   :root{
@@ -25,6 +26,8 @@
     --chip-bg:#f3f6fb; --th-bg:#f0f3f8; --notice-bg:#fff8e1; --notice-border:#e6b800;
     --danger:#b3261e; --ok:#1f8a5a; --btn-disabled:#b7c5db;
     --header-grad-1:#1d5fb0; --header-grad-2:#1f8a5a; --header-text:#ffffff;
+    --ai-lang:#03c75a; --ai-image:#4285f4; --ai-report:#10a37f;
+    --backdrop:rgba(10,14,18,.45);
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -35,6 +38,7 @@
       --chip-bg:#232b32; --th-bg:#232b32; --notice-bg:#2a2410; --notice-border:#a98a00;
       --danger:#ff6b60; --ok:#49c98a; --btn-disabled:#39414a;
       --header-text:#ffffff;
+      --backdrop:rgba(0,0,0,.6);
     }
   }
   :root[data-theme="dark"]{
@@ -45,6 +49,7 @@
     --chip-bg:#232b32; --th-bg:#232b32; --notice-bg:#2a2410; --notice-border:#a98a00;
     --danger:#ff6b60; --ok:#49c98a; --btn-disabled:#39414a;
     --header-text:#ffffff;
+    --backdrop:rgba(0,0,0,.6);
   }
   :root[data-theme="light"]{
     --kr-bg:#eaf2ff; --cn-bg:#fdeeec; --jp-bg:#fdeefa; --wd-bg:#e9f9f0;
@@ -54,6 +59,7 @@
     --chip-bg:#f3f6fb; --th-bg:#f0f3f8; --notice-bg:#fff8e1; --notice-border:#e6b800;
     --danger:#b3261e; --ok:#1f8a5a; --btn-disabled:#b7c5db;
     --header-text:#ffffff;
+    --backdrop:rgba(10,14,18,.45);
   }
   *{box-sizing:border-box;}
   html{scroll-behavior:smooth;}
@@ -173,13 +179,61 @@
   #submit-status.ok{color:var(--ok);}
   #submit-status.ng{color:var(--danger);}
 
+  /* ---------- AI 활용 과제 사이드바 ---------- */
+  .ai-toggle{
+    position:fixed; right:18px; bottom:18px; z-index:90;
+    display:flex; align-items:center; gap:8px;
+    background:var(--focus); color:#fff; border:none; border-radius:999px;
+    padding:14px 20px; font-size:1rem; font-weight:800; cursor:pointer;
+    box-shadow:0 6px 18px rgba(0,0,0,.25);
+  }
+  .ai-toggle:hover, .ai-toggle:focus-visible{outline:3px solid var(--ink); outline-offset:2px;}
+  .ai-sidebar-backdrop{
+    position:fixed; inset:0; background:var(--backdrop); z-index:95;
+    opacity:0; pointer-events:none; transition:opacity .22s ease;
+  }
+  .ai-sidebar-backdrop.show{opacity:1; pointer-events:auto;}
+  .ai-sidebar{
+    position:fixed; top:0; right:0; height:100%; width:340px; max-width:88vw;
+    background:var(--card-bg); color:var(--ink); z-index:100;
+    border-left:2px solid var(--line); box-shadow:-8px 0 24px rgba(0,0,0,.2);
+    transform:translateX(100%); transition:transform .25s ease;
+    overflow-y:auto; padding:22px 20px 40px;
+  }
+  .ai-sidebar.open{transform:translateX(0);}
+  .ai-sidebar-head{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin:0 0 6px;}
+  .ai-sidebar-head h3{font-size:1.25rem; margin:0;}
+  .ai-sidebar-close{
+    background:var(--chip-bg); border:none; border-radius:8px; width:36px; height:36px;
+    font-size:1.1rem; font-weight:800; color:var(--ink); cursor:pointer; flex:none;
+  }
+  .ai-sidebar-close:hover, .ai-sidebar-close:focus-visible{outline:3px solid var(--focus);}
+  .ai-sidebar-desc{font-size:.92rem; color:var(--sub); margin:0 0 18px;}
+  .ai-card{
+    display:flex; gap:14px; align-items:flex-start;
+    background:var(--chip-bg); border-radius:12px; padding:16px;
+    margin:0 0 14px; border-left:5px solid var(--accent);
+  }
+  .ai-card-icon{
+    flex:none; width:42px; height:42px; border-radius:10px; background:var(--accent);
+    color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.35rem;
+  }
+  .ai-card-body h4{margin:0 0 4px; font-size:1.05rem;}
+  .ai-card-body p{margin:0 0 10px; font-size:.9rem; color:var(--sub); line-height:1.55;}
+  .ai-card-link{
+    display:inline-block; font-weight:800; font-size:.95rem; color:var(--focus);
+    text-decoration:none; border-bottom:2px solid transparent;
+  }
+  .ai-card-link:hover, .ai-card-link:focus-visible{border-bottom-color:var(--focus); outline:none;}
+
   @media (max-width:420px){
     body{font-size:17px;}
     header.hero h1{font-size:1.6rem;}
     nav.topnav a{padding:8px 10px; font-size:.9rem;}
+    .ai-toggle span.label{display:none;}
   }
   @media print{
-    nav.topnav, #guestbook-section{display:none !important;}
+    nav.topnav, #guestbook-section, .ai-toggle, .ai-sidebar, .ai-sidebar-backdrop{display:none !important;}
   }
 </style>
 </head>
@@ -206,6 +260,47 @@
     <li><a href="#wrap-up">✅ 확인·방명록</a></li>
   </ul>
 </nav>
+
+<!-- ===== AI 활용 과제 만들기 사이드바 ===== -->
+<button type="button" id="ai-sidebar-toggle" class="ai-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="ai-sidebar">
+  <span aria-hidden="true">🤖</span><span class="label">AI 활용 과제</span>
+</button>
+<div id="ai-sidebar-backdrop" class="ai-sidebar-backdrop"></div>
+<aside id="ai-sidebar" class="ai-sidebar" aria-hidden="true" aria-labelledby="ai-sidebar-title">
+  <div class="ai-sidebar-head">
+    <h3 id="ai-sidebar-title">🤖 AI 활용 과제 만들기</h3>
+    <button type="button" id="ai-sidebar-close" class="ai-sidebar-close" aria-label="닫기">✕</button>
+  </div>
+  <p class="ai-sidebar-desc">과제 유형에 맞는 AI 도구를 바로 열어 보세요. 결과물은 선생님 안내에 따라 스스로 확인하고 다듬어 제출하세요.</p>
+
+  <!-- AI SIDEBAR LINKS (교사 수정 위치) -->
+  <div class="ai-card" style="--accent:var(--ai-lang)">
+    <div class="ai-card-icon" aria-hidden="true">🌐</div>
+    <div class="ai-card-body">
+      <h4>외국어 과제</h4>
+      <p>영어·일본어 등 번역이 필요한 과제는 네이버 파파고로 확인해 보세요.</p>
+      <a class="ai-card-link" href="https://papago.naver.com/" target="_blank" rel="noopener">Papago 바로가기 ↗</a>
+    </div>
+  </div>
+
+  <div class="ai-card" style="--accent:var(--ai-image)">
+    <div class="ai-card-icon" aria-hidden="true">🖼️</div>
+    <div class="ai-card-body">
+      <h4>이미지 과제</h4>
+      <p>그림 자료나 이미지가 필요한 과제는 구글 제미나이로 만들어 보세요.</p>
+      <a class="ai-card-link" href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini 바로가기 ↗</a>
+    </div>
+  </div>
+
+  <div class="ai-card" style="--accent:var(--ai-report)">
+    <div class="ai-card-icon" aria-hidden="true">📄</div>
+    <div class="ai-card-body">
+      <h4>보고서 과제</h4>
+      <p>조사한 내용을 정리하는 보고서 과제는 ChatGPT로 초안을 잡아 보세요.</p>
+      <a class="ai-card-link" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT 바로가기 ↗</a>
+    </div>
+  </div>
+</aside>
 
 <main>
 
@@ -633,6 +728,41 @@
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
     renderRecords();
+  });
+
+  // ---------- AI 활용 과제 사이드바 ----------
+  var aiToggle = document.getElementById("ai-sidebar-toggle");
+  var aiSidebar = document.getElementById("ai-sidebar");
+  var aiBackdrop = document.getElementById("ai-sidebar-backdrop");
+  var aiClose = document.getElementById("ai-sidebar-close");
+
+  function openAiSidebar() {
+    aiSidebar.classList.add("open");
+    aiBackdrop.classList.add("show");
+    aiSidebar.setAttribute("aria-hidden", "false");
+    aiToggle.setAttribute("aria-expanded", "true");
+    aiClose.focus();
+  }
+  function closeAiSidebar() {
+    aiSidebar.classList.remove("open");
+    aiBackdrop.classList.remove("show");
+    aiSidebar.setAttribute("aria-hidden", "true");
+    aiToggle.setAttribute("aria-expanded", "false");
+    aiToggle.focus();
+  }
+  aiToggle.addEventListener("click", function () {
+    if (aiSidebar.classList.contains("open")) {
+      closeAiSidebar();
+    } else {
+      openAiSidebar();
+    }
+  });
+  aiClose.addEventListener("click", closeAiSidebar);
+  aiBackdrop.addEventListener("click", closeAiSidebar);
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && aiSidebar.classList.contains("open")) {
+      closeAiSidebar();
+    }
   });
 })();
 </script>
